@@ -4,6 +4,10 @@
 # tracking = "release": follows the Upstream's latest tagged release. The download
 #   URLs and checksums come from the Package file's own `url "...#{version}..."` lines.
 # tracking = "branch": follows the head commit of `branch`.
+# tracking = "script": follows what `script` (a Nushell script, path from the tap root)
+#   prints: `{"version": ..., "downloads": [{"url": ..., "sha256": ...}]}`, one download
+#   per `url` line of the Package file, in file order. Each Update checks every download
+#   against its reported sha256, then rewrites the version, the URLs and the checksums.
 
 [[package]]
 name = "kazumi"

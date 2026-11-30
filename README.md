@@ -24,7 +24,7 @@ One workflow, `.github/workflows/update.yml`, updates every package:
 - **Commits**: each updated package is pushed straight to `main` as its own commit.
 - **Failures**: if a release asset is not downloadable (for example, not uploaded yet), the run fails, that package is left on its last good version, and the next daily run tries again. Other packages still update.
 
-The work is done by `scripts/update.nu` (Nushell). `scripts/packages.toml` lists each package, its upstream repository and whether it follows releases or a branch. For release-tracked packages the download URLs and checksums come from the package file's own `url` lines, so the script and the file cannot disagree.
+The work is done by `scripts/update.nu` (Nushell). `scripts/packages.toml` lists each package, its upstream repository and whether it follows releases or a branch. For release-tracked packages the download URLs and checksums come from the package file's own `url` lines, so the script and the file cannot disagree. A package whose upstream is not on GitHub is script-tracked: its own script under `scripts/upstreams/` prints the newest version and download URLs, and the update script checks each download against the checksum it reports and rewrites the URLs too.
 
 To add a package, add its `.rb` file under `Formula/` or `Casks/` and an entry in `scripts/packages.toml`; a test fails if the two lists differ. Open one pull request per package.
 
