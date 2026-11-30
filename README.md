@@ -12,6 +12,7 @@ Casks:
 
 - **kazumi** - Anime streaming application
 - **neriplayer** - Multi-source streaming and local music player with word-synced lyrics
+- **oplusconnect** - O+ Connect: file transfer and phone control for OPPO, OnePlus and realme devices
 - **opentrack** - Menu bar app tracking Claude Code and Codex usage limits and cost (Apple Silicon)
 - **tasks** - Open-source to-do list and task manager (Tasks.org)
 
@@ -51,6 +52,7 @@ brew install tshanli/tap/upgit
 # Install casks
 brew install --cask tshanli/tap/kazumi
 brew install --cask tshanli/tap/neriplayer
+brew install --cask tshanli/tap/oplusconnect
 brew install --cask tshanli/tap/opentrack
 brew install --cask tshanli/tap/tasks
 ```
