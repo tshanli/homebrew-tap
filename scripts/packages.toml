@@ -45,3 +45,11 @@ display = "opentrack"
 kind = "cask"
 upstream = "bircni/aitrack"
 tracking = "release"
+
+[[package]]
+name = "oplusconnect"
+display = "O+ Connect"
+kind = "cask"
+upstream = "connect.oppo.com"
+tracking = "script"
+script = "scripts/upstreams/oplusconnect.nu"

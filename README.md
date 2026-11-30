@@ -8,6 +8,7 @@ brew install tshanli/tap/<name>
 - **upgit** (formula): upload tool for various cloud storage services
 - **kazumi**: anime streaming application
 - **neriplayer**: multi-source streaming and local music player with word-synced lyrics
+- **oplusconnect**: O+ Connect, file transfer and phone control for OPPO, OnePlus and realme devices
 - **opentrack**: menu bar app tracking Claude Code and Codex usage limits and cost (Apple Silicon)
 - **tasks**: open-source to-do list and task manager (Tasks.org)
 
