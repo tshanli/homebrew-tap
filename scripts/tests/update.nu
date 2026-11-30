@@ -521,3 +521,128 @@ def test-render-release-keeps-single-quoted-version [] {
   let out = (render-release $text "2.0" [(a-hash "f")])
   assert str contains $out "version '2.0'"
 }
+
+# --- script-tracked Packages --------------------------------------------------
+
+const scripted = { name: "scripted", display: "Scripted", kind: "cask", upstream: "example.test", tracking: "script", script: "scripts/upstreams/scripted.nu" }
+
+def scripted-downloads [version: string, sha: string]: nothing -> list<record> {
+  [
+    { url: $"https://cdn.test/a/Scripted_($version)_arm64.dmg", sha256: $sha }
+    { url: $"https://cdn.test/b/Scripted_($version)_x64.dmg", sha256: $sha }
+  ]
+}
+
+# A tap root holding `body` as the script at scripts/upstreams/s.nu.
+def script-root [body: string]: nothing -> string {
+  let root = (mktemp --directory)
+  mkdir ($root | path join "scripts" "upstreams")
+  $body | save ($root | path join "scripts" "upstreams" "s.nu")
+  $root
+}
+
+def test-run-package-script-reads-the-state-the-script-prints [] {
+  let root = (script-root "{ version: '2.0', downloads: [{ url: 'https://cdn.test/a.dmg', sha256: 'abc', size: 1 }] } | to json | print")
+  let r = (run-package-script "scripts/upstreams/s.nu" --root $root)
+  assert equal $r { version: "2.0", downloads: [{ url: "https://cdn.test/a.dmg", sha256: "abc" }] }
+}
+
+def test-run-package-script-fails-when-the-script-fails [] {
+  let root = (script-root "error make { msg: 'service said no' }")
+  let r = (try { run-package-script "scripts/upstreams/s.nu" --root $root; "no error" } catch {|e| $e.msg })
+  assert str contains $r "failed"
+  assert str contains $r "service said no"
+}
+
+def test-run-package-script-rejects-output-of-the-wrong-shape [] {
+  for body in ["print 'not json'" "{ version: 2, downloads: [] } | to json | print" "{ version: '2', downloads: [{ url: 'https://x.test/a' }] } | to json | print" "[1 2] | to json | print"] {
+    let root = (script-root $body)
+    let r = (try { run-package-script "scripts/upstreams/s.nu" --root $root; "no error" } catch {|e| $e.msg })
+    assert ($r != "no error") $"accepted: ($body)"
+  }
+}
+
+def test-run-package-script-fails-when-the-script-is-missing [] {
+  let r = (try { run-package-script "scripts/upstreams/none.nu" --root (mktemp --directory); "no error" } catch {|e| $e.msg })
+  assert str contains $r "not found"
+}
+
+def test-render-download-replaces-urls-and-hashes-in-file-order [] {
+  let out = (render-download (fixture "scripted.rb") "9.9.9" ["https://cdn.test/arm.dmg" "https://cdn.test/x64.dmg"] [(a-hash "a") (a-hash "b")])
+  let urls = ($out | lines | parse --regex '^\s*url\s+"(?<u>[^"]+)"' | get u)
+  assert equal $urls ["https://cdn.test/arm.dmg" "https://cdn.test/x64.dmg"]
+  let shas = ($out | lines | parse --regex 'sha256 "(?<sha>[0-9a-f]{64})"' | get sha)
+  assert equal $shas [(a-hash "a") (a-hash "b")]
+  assert str contains $out 'version "9.9.9"'
+  # the rest of each url line (the `verified:` argument) is kept
+  assert equal ($out | lines | where {|l| $l =~ '^\s*url\s+"[^"]+",$' } | length) 2
+  assert equal ($out | lines | length) ((fixture "scripted.rb") | lines | length)
+  assert ($out | str ends-with "end\n")
+}
+
+def test-render-download-rejects-a-url-count-that-does-not-match-the-url-lines [] {
+  let r = (try { render-download (fixture "scripted.rb") "9" ["https://cdn.test/a.dmg"] [(a-hash "1")]; "no error" } catch {|e| $e.msg })
+  assert str contains $r "url lines"
+}
+
+def test-update-package-script-rewrites-version-urls-and-hashes [] {
+  let root = (tap-root "cask" "scripted")
+  let seen = (mktemp --directory)
+  let r = (update-package $scripted { version: "1.1.0", downloads: (scripted-downloads "1.1.0" (a-hash "e")) } --root $root --fetch-hash {|url| $"($url)\n" | save --append ($seen | path join "urls"); a-hash "e" })
+  assert equal $r.status "updated"
+  assert equal $r.from "1.0.0"
+  assert equal $r.to "1.1.0"
+  assert equal $r.commit_message "Update Scripted to version 1.1.0"
+  let text = (open --raw ($root | path join "Casks" "scripted.rb"))
+  assert str contains $text 'url "https://cdn.test/a/Scripted_1.1.0_arm64.dmg",'
+  assert str contains $text 'url "https://cdn.test/b/Scripted_1.1.0_x64.dmg",'
+  assert (not ($text | str contains (a-hash "1")))
+  # every url written to the file was downloaded and hashed
+  assert equal (open --raw ($seen | path join "urls") | lines) (scripted-downloads "1.1.0" "" | get url)
+}
+
+def test-update-package-script-is-current-when-versions-match [] {
+  let root = (tap-root "cask" "scripted")
+  let r = (update-package $scripted { version: "1.0.0", downloads: [] } --root $root --fetch-hash {|url| error make { msg: "must not download" } })
+  assert equal $r.status "current"
+}
+
+def test-update-package-script-fails-on-a-checksum-mismatch [] {
+  let root = (tap-root "cask" "scripted")
+  let before = (open --raw ($root | path join "Casks" "scripted.rb"))
+  let r = (update-package $scripted { version: "2.0.0", downloads: (scripted-downloads "2.0.0" (a-hash "a")) } --root $root --fetch-hash {|url| a-hash "b" })
+  assert equal $r.status "failed"
+  assert str contains $r.message "checksum mismatch"
+  assert equal (open --raw ($root | path join "Casks" "scripted.rb")) $before
+}
+
+def test-update-package-script-fails-when-the-download-count-differs [] {
+  let root = (tap-root "cask" "scripted")
+  let r = (update-package $scripted { version: "2.0.0", downloads: (scripted-downloads "2.0.0" (a-hash "a") | first 1) } --root $root --fetch-hash {|url| a-hash "a" })
+  assert equal $r.status "failed"
+  assert str contains $r.message "url lines"
+}
+
+# The URL comes from a service this tap does not control and is written into Ruby source.
+def test-update-package-script-rejects-a-url-that-could-break-out-of-the-ruby-string [] {
+  let root = (tap-root "cask" "scripted")
+  let before = (open --raw ($root | path join "Casks" "scripted.rb"))
+  let bad = [{ url: 'https://cdn.test/#{system("id")}.dmg', sha256: (a-hash "a") } { url: "https://cdn.test/b.dmg", sha256: (a-hash "a") }]
+  let r = (update-package $scripted { version: "2.0.0", downloads: $bad } --root $root --fetch-hash {|url| error make { msg: "must not download" } })
+  assert equal $r.status "failed"
+  assert str contains $r.message "download url"
+  assert equal (open --raw ($root | path join "Casks" "scripted.rb")) $before
+}
+
+def test-load-manifest-rejects-a-script-package-without-a-script [] {
+  let file = (mktemp --tmpdir --suffix .toml)
+  '[[package]]
+name = "x"
+display = "X"
+kind = "cask"
+upstream = "example.test"
+tracking = "script"
+' | save --force $file
+  let r = (try { load-manifest $file; "no error" } catch {|e| $e.msg })
+  assert str contains $r "script"
+}

@@ -8,6 +8,11 @@ const publish_branch = "main"
 const version_line = '^(\s*version\s+)(["\x27])([^"\x27]*)["\x27]'
 const commit_line = '^(\s*commit_hash\s*=\s*)(["\x27])([^"\x27]*)["\x27]'
 const sha_line = '^\s*sha256\s+"[0-9a-f]{64}"'
+# Group 1 is everything before the quoted URL, group 2 everything after it.
+const url_line = '^(\s*url\s+)"[^"]*"(.*)$'
+# A download URL a Package script reports ends up inside a Ruby string: no quotes,
+# no `#` (Ruby interpolation), nothing a Ruby string would read specially.
+const download_url = '^https://[A-Za-z0-9.-]+/[A-Za-z0-9._~/%+-]+$'
 
 # The `url` lines of a Formula or Cask, with `#{version}` replaced by `version`.
 # Errors on any other Ruby interpolation: the URL must be derivable without Ruby.
@@ -50,6 +55,29 @@ export def render-release [text: string, version: string, hashes: list<string>]:
   }
   if not $version_done { error make { msg: "no version line found" } }
   restore-trailing-newline $text ($out | str join "\n")
+}
+
+# `text` with its `version`, its `url` lines and its `sha256` lines replaced, for a
+# Package whose URLs are not derived from its version. `urls` and `hashes` pair with
+# the `url` and `sha256` lines in file order.
+export def render-download [text: string, version: string, urls: list<string>, hashes: list<string>]: nothing -> string {
+  let url_count = ($text | lines | where {|l| $l =~ $url_line } | length)
+  if $url_count != ($urls | length) {
+    error make { msg: $"expected ($urls | length) url lines to match the downloads, found ($url_count)" }
+  }
+  mut next_url = 0
+  mut out = []
+  for line in ($text | lines) {
+    if $line =~ $url_line {
+      let u = ($urls | get $next_url)
+      $next_url += 1
+      let parts = ($line | parse --regex $url_line | first)
+      $out = ($out | append $"($parts.capture0)\"($u)\"($parts.capture1)")
+    } else {
+      $out = ($out | append $line)
+    }
+  }
+  render-release (restore-trailing-newline $text ($out | str join "\n")) $version $hashes
 }
 
 # `text` with its `version` and `commit_hash` replaced, for a branch-tracked Package.
@@ -99,7 +127,8 @@ export def package-file [pkg: record]: nothing -> string {
 }
 
 # Updates one Package's file in place from `latest`, the Upstream's newest state:
-# `{version}` for a release-tracked Package, `{commit, date}` for a branch-tracked one.
+# `{version}` for a release-tracked Package, `{commit, date}` for a branch-tracked one,
+# `{version, downloads: [{url, sha256}]}` for a script-tracked one.
 # Never leaves the file half-updated: on any failure it is byte-identical to before.
 export def update-package [
   pkg: record
@@ -145,6 +174,29 @@ export def update-package [
             status: "updated", from: $from, to: $to
             text: (render-branch $original $to $short)
             commit_message: $"Update ($pkg.display) to commit ($short)"
+          }
+        }
+      }
+      "script" => {
+        let from = (find-in $original $version_line)
+        let to = $latest.version
+        require-match $to '^[0-9A-Za-z][0-9A-Za-z._+-]*$' "version"
+        if $from == $to {
+          { status: "current", from: $from, to: $to }
+        } else {
+          let urls = ($latest.downloads | each {|d| require-match $d.url $download_url "download url"; $d.url })
+          let hash = (hasher $fetch_hash)
+          let hashes = ($latest.downloads | each {|d|
+            let actual = (do $hash $d.url)
+            if $actual != $d.sha256 {
+              error make { msg: $"checksum mismatch for ($d.url): upstream says ($d.sha256), the download is ($actual)" }
+            }
+            $actual
+          })
+          {
+            status: "updated", from: $from, to: $to
+            text: (render-download $original $to $urls $hashes)
+            commit_message: $"Update ($pkg.display) to version ($to)"
           }
         }
       }
@@ -223,18 +275,45 @@ export def load-manifest [path: path]: nothing -> list<record> {
     if $p.kind not-in [cask formula] {
       error make { msg: $"manifest: ($p.name): kind must be cask or formula, not ($p.kind)" }
     }
-    if $p.tracking not-in [release branch] {
-      error make { msg: $"manifest: ($p.name): tracking must be release or branch, not ($p.tracking)" }
+    if $p.tracking not-in [release branch script] {
+      error make { msg: $"manifest: ($p.name): tracking must be release, branch or script, not ($p.tracking)" }
     }
     if $p.tracking == "branch" and ($p | get --optional branch) == null {
       error make { msg: $"manifest: ($p.name): a branch-tracked package needs a `branch`" }
+    }
+    if $p.tracking == "script" and ($p | get --optional script) == null {
+      error make { msg: $"manifest: ($p.name): a script-tracked package needs a `script`" }
     }
   }
   $packages
 }
 
-# The Upstream's newest state for `pkg`: `{version}` or `{commit, date}`.
+# What a script-tracked Package's own script reports: it prints its Upstream's newest
+# state as JSON, `{version, downloads: [{url, sha256}]}`, one download per `url` line
+# of the Package file and in the same order. `script` is relative to `root`.
+export def run-package-script [script: string, --root: path = "."]: nothing -> record {
+  let path = ($root | path join $script)
+  if not ($path | path exists) { error make { msg: $"package script not found: ($script)" } }
+  let r = (^nu --no-config-file $path | complete)
+  if $r.exit_code != 0 {
+    error make { msg: $"($script) failed: ($r.stderr | str trim)" }
+  }
+  let out = (try { $r.stdout | from json } catch { error make { msg: $"($script) did not print JSON: ($r.stdout | str substring 0..<200)" } })
+  let shape_ok = (
+    ($out | describe | str starts-with "record")
+    and (($out | get --optional version | describe) == "string")
+    and (($out | get --optional downloads | describe) =~ '^(list|table)')
+    and ($out.downloads | all {|d| ($d | get --optional url | describe) == "string" and ($d | get --optional sha256 | describe) == "string" })
+  )
+  if not $shape_ok {
+    error make { msg: $"($script) printed ($out | to json --raw | str substring 0..<200), not {version, downloads: [{url, sha256}]}" }
+  }
+  { version: $out.version, downloads: ($out.downloads | select url sha256) }
+}
+
+# The Upstream's newest state for `pkg`: `{version}`, `{commit, date}` or `{version, downloads}`.
 export def fetch-latest [pkg: record]: nothing -> record {
+  if $pkg.tracking == "script" { return (run-package-script $pkg.script) }
   let token = ($env | get --optional GITHUB_TOKEN)
   let headers = (
     [Accept application/vnd.github+json User-Agent tap-updater]
