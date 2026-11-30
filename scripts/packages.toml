@@ -3,6 +3,8 @@
 #
 # tracking = "release": follows the Upstream's latest tagged release. The download
 #   URLs and checksums come from the Package file's own `url "...#{version}..."` lines.
+#   The version is the release tag without a leading `v`; set `tag_prefix` when the
+#   Upstream puts more text before the version (`NeriPlayer-26.11.40996` → `26.11.40996`).
 # tracking = "branch": follows the head commit of `branch`.
 
 [[package]]

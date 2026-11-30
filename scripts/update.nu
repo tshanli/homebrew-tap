@@ -63,9 +63,13 @@ export def render-branch [text: string, version: string, commit: string]: nothin
   | str replace --regex $commit_re $"${1}${2}($commit)${2}"
 }
 
-# The version a release tag stands for: the tag without a leading `v`.
-export def version-from-tag [tag: string]: nothing -> string {
-  $tag | str replace --regex '^v' ''
+# The version a release tag stands for: the tag without `prefix` (a Package's
+# `tag_prefix`), then without a leading `v`. Errors if the tag lacks `prefix`.
+export def version-from-tag [tag: string, --prefix: string = ""]: nothing -> string {
+  if not ($tag | str starts-with $prefix) {
+    error make { msg: $"release tag ($tag | to nuon) does not start with tag_prefix ($prefix | to nuon)" }
+  }
+  $tag | str substring --grapheme-clusters ($prefix | str length --grapheme-clusters).. | str replace --regex '^v' ''
 }
 
 # SHA-256 of what `url` serves. Fails on any HTTP error or empty download.
@@ -240,7 +244,7 @@ export def fetch-latest [pkg: record]: nothing -> record {
   match $pkg.tracking {
     "release" => {
       let tag = (http get --max-time 60sec --headers $headers $"($api)/releases/latest" | get tag_name)
-      { version: (version-from-tag $tag) }
+      { version: (version-from-tag $tag --prefix ($pkg | get --optional tag_prefix | default "")) }
     }
     "branch" => {
       let c = (http get --max-time 60sec --headers $headers $"($api)/commits/($pkg.branch)")
