@@ -62,6 +62,12 @@ def test-version-from-tag-drops-a-leading-v-only [] {
   assert equal (version-from-tag "v1.0.0-vnext") "1.0.0-vnext"
 }
 
+def test-version-from-tag-drops-the-tag-prefix [] {
+  assert equal (version-from-tag "NeriPlayer-26.11.40996" --prefix "NeriPlayer-") "26.11.40996"
+  assert equal (version-from-tag "NeriPlayer-v1.2" --prefix "NeriPlayer-") "1.2"
+  assert error { version-from-tag "26.11.40996" --prefix "NeriPlayer-" }
+}
+
 def test-download-sha256-hashes-the-downloaded-body [] {
   let dir = (mktemp --directory)
   "hello\n" | save ($dir | path join "body.txt")
