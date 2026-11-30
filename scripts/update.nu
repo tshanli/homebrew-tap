@@ -1,12 +1,11 @@
 #!/usr/bin/env nu
 
-# Updates this tap's Packages from their Upstreams. See GLOSSARY.md.
+# Updates this tap's Packages from their Upstreams.
 
 # Group 3 is the quoted value; replacing with `${1}${2}new${2}` swaps it.
 const publish_remote = "origin"
 const publish_branch = "main"
 const version_line = '^(\s*version\s+)(["\x27])([^"\x27]*)["\x27]'
-const commit_line = '^(\s*commit_hash\s*=\s*)(["\x27])([^"\x27]*)["\x27]'
 const sha_line = '^\s*sha256\s+"[0-9a-f]{64}"'
 # Group 1 is everything before the quoted URL, group 2 everything after it.
 const url_line = '^(\s*url\s+)"[^"]*"(.*)$'
@@ -80,17 +79,6 @@ export def render-download [text: string, version: string, urls: list<string>, h
   render-release (restore-trailing-newline $text ($out | str join "\n")) $version $hashes
 }
 
-# `text` with its `version` and `commit_hash` replaced, for a branch-tracked Package.
-export def render-branch [text: string, version: string, commit: string]: nothing -> string {
-  let version_re = ("(?m)" + $version_line)
-  let commit_re = ("(?m)" + $commit_line)
-  if not ($text =~ $commit_re) { error make { msg: "no commit_hash line found" } }
-  if not ($text =~ $version_re) { error make { msg: "no version line found" } }
-  $text
-  | str replace --regex $version_re $"${1}${2}($version)${2}"
-  | str replace --regex $commit_re $"${1}${2}($commit)${2}"
-}
-
 # The version a release tag stands for: the tag without `prefix` (a Package's
 # `tag_prefix`), then without a leading `v`. Errors if the tag lacks `prefix`.
 export def version-from-tag [tag: string, --prefix: string = ""]: nothing -> string {
@@ -127,8 +115,8 @@ export def package-file [pkg: record]: nothing -> string {
 }
 
 # Updates one Package's file in place from `latest`, the Upstream's newest state:
-# `{version}` for a release-tracked Package, `{commit, date}` for a branch-tracked one,
-# `{version, downloads: [{url, sha256}]}` for a script-tracked one.
+# `{version}` for a release-tracked Package, `{version, downloads: [{url, sha256}]}`
+# for a script-tracked one.
 # Never leaves the file half-updated: on any failure it is byte-identical to before.
 export def update-package [
   pkg: record
@@ -157,23 +145,6 @@ export def update-package [
             status: "updated", from: $from, to: $to
             text: (render-release $original $to $hashes)
             commit_message: $"Update ($pkg.display) to version ($to)"
-          }
-        }
-      }
-      "branch" => {
-        let from = (find-in $original $version_line)
-        let current_commit = (find-in $original $commit_line)
-        require-match $latest.commit '^[0-9a-f]{7,40}$' "commit"
-        require-match $latest.date '^\d{4}-\d{2}-\d{2}$' "date"
-        if ($latest.commit | str starts-with $current_commit) {
-          { status: "current", from: $from, to: $from }
-        } else {
-          let short = ($latest.commit | str substring 0..<7)
-          let to = $"($latest.date | str replace --all '-' '')-($short)"
-          {
-            status: "updated", from: $from, to: $to
-            text: (render-branch $original $to $short)
-            commit_message: $"Update ($pkg.display) to commit ($short)"
           }
         }
       }
@@ -275,11 +246,8 @@ export def load-manifest [path: path]: nothing -> list<record> {
     if $p.kind not-in [cask formula] {
       error make { msg: $"manifest: ($p.name): kind must be cask or formula, not ($p.kind)" }
     }
-    if $p.tracking not-in [release branch script] {
-      error make { msg: $"manifest: ($p.name): tracking must be release, branch or script, not ($p.tracking)" }
-    }
-    if $p.tracking == "branch" and ($p | get --optional branch) == null {
-      error make { msg: $"manifest: ($p.name): a branch-tracked package needs a `branch`" }
+    if $p.tracking not-in [release script] {
+      error make { msg: $"manifest: ($p.name): tracking must be release or script, not ($p.tracking)" }
     }
     if $p.tracking == "script" and ($p | get --optional script) == null {
       error make { msg: $"manifest: ($p.name): a script-tracked package needs a `script`" }
@@ -311,7 +279,7 @@ export def run-package-script [script: string, --root: path = "."]: nothing -> r
   { version: $out.version, downloads: ($out.downloads | select url sha256) }
 }
 
-# The Upstream's newest state for `pkg`: `{version}`, `{commit, date}` or `{version, downloads}`.
+# The Upstream's newest state for `pkg`: `{version}` or `{version, downloads}`.
 export def fetch-latest [pkg: record]: nothing -> record {
   if $pkg.tracking == "script" { return (run-package-script $pkg.script) }
   let token = ($env | get --optional GITHUB_TOKEN)
@@ -320,16 +288,8 @@ export def fetch-latest [pkg: record]: nothing -> record {
     | append (if $token != null { [Authorization $"Bearer ($token)"] } else { [] })
   )
   let api = $"https://api.github.com/repos/($pkg.upstream)"
-  match $pkg.tracking {
-    "release" => {
-      let tag = (http get --max-time 60sec --headers $headers $"($api)/releases/latest" | get tag_name)
-      { version: (version-from-tag $tag --prefix ($pkg | get --optional tag_prefix | default "")) }
-    }
-    "branch" => {
-      let c = (http get --max-time 60sec --headers $headers $"($api)/commits/($pkg.branch)")
-      { commit: $c.sha, date: ($c.commit.committer.date | str substring 0..<10) }
-    }
-  }
+  let tag = (http get --max-time 60sec --headers $headers $"($api)/releases/latest" | get tag_name)
+  { version: (version-from-tag $tag --prefix ($pkg | get --optional tag_prefix | default "")) }
 }
 
 # Updates every Package in `manifest` (or just `--only`), publishing each as its own commit.

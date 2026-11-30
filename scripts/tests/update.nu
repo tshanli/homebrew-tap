@@ -49,13 +49,6 @@ def test-render-release-rejects-a-hash-count-that-does-not-match-the-sha256-line
   assert str contains $r "sha256"
 }
 
-def test-render-branch-sets-version-and-commit-hash [] {
-  let out = (render-branch (fixture "sourcegit-develop.rb") "20261110-4f18ef1" "4f18ef1")
-  assert str contains $out "version '20261110-4f18ef1'"
-  assert str contains $out "commit_hash = '4f18ef1'"
-  assert (not ($out | str contains "3e65576"))
-}
-
 def test-version-from-tag-drops-a-leading-v-only [] {
   assert equal (version-from-tag "v0.3.0") "0.3.0"
   assert equal (version-from-tag "2.4.4") "2.4.4"
@@ -141,7 +134,6 @@ def tap-root [kind: string, name: string]: nothing -> string {
 }
 
 const kazumi = { name: "kazumi", display: "Kazumi", kind: "cask", upstream: "Predidit/Kazumi", tracking: "release" }
-const sourcegit = { name: "sourcegit-develop", display: "SourceGit develop", kind: "formula", upstream: "sourcegit-scm/sourcegit", tracking: "branch", branch: "develop" }
 
 def test-update-package-release-rewrites-version-and-hashes [] {
   let root = (tap-root "cask" "kazumi")
@@ -189,30 +181,13 @@ def test-update-package-release-restores-the-file-when-ruby-rejects-it [] {
   assert equal (open --raw $file) $before
 }
 
-def test-update-package-branch-moves-to-the-new-commit [] {
-  let root = (tap-root "formula" "sourcegit-develop")
-  let r = (update-package $sourcegit { commit: "4f18ef1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", date: "2026-11-10" } --root $root --fetch-hash {|url| error make { msg: "must not download" } })
-  assert equal $r.status "updated"
-  assert equal $r.commit_message "Update SourceGit develop to commit 4f18ef1"
-  assert equal $r.to "20261110-4f18ef1"
-  let text = (open --raw ($root | path join "Formula" "sourcegit-develop.rb"))
-  assert str contains $text "version '20261110-4f18ef1'"
-  assert str contains $text "commit_hash = '4f18ef1'"
-}
-
-def test-update-package-branch-is-current-when-the-commit-matches [] {
-  let root = (tap-root "formula" "sourcegit-develop")
-  let r = (update-package $sourcegit { commit: "3e65576bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", date: "2026-11-09" } --root $root)
-  assert equal $r.status "current"
-}
-
 def --wrapped sh-git [dir: string, ...args: string]: nothing -> string {
   let r = (^git -C $dir -c user.name=Test -c user.email=test@example.com ...$args | complete)
   if $r.exit_code != 0 { error make { msg: $"git ($args | str join ' ') failed: ($r.stderr)" } }
   $r.stdout | str trim
 }
 
-# A bare remote with `main` seeded from the three fixtures, plus a clone of it.
+# A bare remote with `main` seeded from two fixtures, plus a clone of it.
 def tap-with-remote []: nothing -> record<remote: string, clone: string> {
   let base = (mktemp --directory)
   let remote = ($base | path join "remote.git")
@@ -395,19 +370,6 @@ def test-update-all-rejects-an-unknown-package-name [] {
   assert str contains $r "nope"
 }
 
-def test-load-manifest-rejects-a-branch-package-without-a-branch [] {
-  let file = (mktemp --tmpdir --suffix .toml)
-  '[[package]]
-name = "x"
-display = "X"
-kind = "formula"
-upstream = "a/b"
-tracking = "branch"
-' | save --force $file
-  let r = (try { load-manifest $file; "no error" } catch {|e| $e.msg })
-  assert str contains $r "branch"
-}
-
 def test-load-manifest-rejects-an-unknown-tracking-mode [] {
   let file = (mktemp --tmpdir --suffix .toml)
   '[[package]]
@@ -442,11 +404,6 @@ def test-render-release-preserves-the-presence-of-a-final-newline [] {
 def test-render-release-fails-when-there-is-no-version-line [] {
   let r = (try { render-release $"sha256 \"(a-hash "0")\"\n" "2" [(a-hash "f")]; "no error" } catch {|e| $e.msg })
   assert str contains $r "version"
-}
-
-def test-render-branch-fails-when-there-is-no-commit-hash-line [] {
-  let r = (try { render-branch "version '1'\n" "2" "abc1234"; "no error" } catch {|e| $e.msg })
-  assert str contains $r "commit_hash"
 }
 
 def test-download-sha256-leaves-no-temporary-files-behind [] {
@@ -500,18 +457,6 @@ def test-update-package-rejects-a-release-version-that-is-not-a-plain-version []
     let r = (update-package $kazumi { version: $bad } --root $root --fetch-hash {|url| a-hash "b" })
     assert equal $r.status "failed" $"version ($bad | to nuon) should be rejected"
     assert str contains $r.message "version"
-    assert equal (open --raw $file) $before
-  }
-}
-
-def test-update-package-rejects-a-branch-commit-or-date-that-is-malformed [] {
-  for bad in [{ commit: "", date: "2026-11-10" } { commit: "zzzzzzzz", date: "2026-11-10" } { commit: "4f18ef1aaaa", date: "" } { commit: "4f18ef1aaaa", date: "yesterday" }] {
-    let root = (tap-root "formula" "sourcegit-develop")
-    let file = ($root | path join "Formula" "sourcegit-develop.rb")
-    let before = (open --raw $file)
-    let r = (update-package $sourcegit $bad --root $root)
-    assert equal $r.status "failed" $"($bad | to nuon) should be rejected"
-    assert str contains $r.message "not in the expected form"
     assert equal (open --raw $file) $before
   }
 }
