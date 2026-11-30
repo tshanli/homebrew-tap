@@ -16,7 +16,7 @@ A **Package** that installs a macOS application bundle, defined in `Casks/`.
 _Avoid_: App
 
 **Upstream**:
-The external project whose software a **Package** redistributes.
+The external project whose software a **Package** redistributes. Each **Package** has exactly one.
 _Avoid_: Source repo, vendor
 
 **Tracking**:
@@ -33,11 +33,5 @@ _Avoid_: Develop build, nightly
 A **Package** whose **Upstream** is not a GitHub repository. A script of its own, under `scripts/upstreams/`, reports the **Upstream**'s newest version and one download per platform; an **Update** rewrites the version, the download URLs and the checksums.
 
 **Update**:
-Moving a **Package** to its **Upstream**'s latest state and publishing the result to the tap.
+Moving one **Package** to its **Upstream**'s latest state and publishing the result to the tap.
 _Avoid_: Bump, sync, refresh
-
-## Relationships
-
-- A **Package** is exactly one of a **Formula** or a **Cask**
-- A **Package** has exactly one **Upstream** and exactly one **Tracking** mode
-- An **Update** applies to exactly one **Package**
