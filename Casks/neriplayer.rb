@@ -1,16 +1,15 @@
 cask "neriplayer" do
-  # Upstream tags each release `NeriPlayer-<build>`, so the tag is the version.
-  version "NeriPlayer-18744b1.11211334"
+  version "26.11.40996"
 
   on_arm do
-    sha256 "8ee42249f6a0acc33e06ac7df935cba4cabe89ff83abb8d27f424e0c31a46b17"
+    sha256 "a97edc9a6ff4bc5c625fa7cbe72957597a02d769edc49b4dee9a036a5631908d"
 
-    url "https://github.com/cwuom/NeriPlayer-Desktop/releases/download/#{version}/NeriPlayer_1.0.0_aarch64-adhoc.dmg"
+    url "https://github.com/cwuom/NeriPlayer-Desktop/releases/download/NeriPlayer-#{version}/NeriPlayer_#{version}_aarch64-adhoc.dmg"
   end
   on_intel do
-    sha256 "6f7025e32eb2a8778663b9ad41591571f413c18cf628280348c88301005e3e4d"
+    sha256 "982b12b32b5711d75a887dbe95cf14460c3de1f6619935f277214caa953233d3"
 
-    url "https://github.com/cwuom/NeriPlayer-Desktop/releases/download/#{version}/NeriPlayer_1.0.0_x64-adhoc.dmg"
+    url "https://github.com/cwuom/NeriPlayer-Desktop/releases/download/NeriPlayer-#{version}/NeriPlayer_#{version}_x64-adhoc.dmg"
   end
 
   name "NeriPlayer"
@@ -19,7 +18,7 @@ cask "neriplayer" do
 
   livecheck do
     url :url
-    regex(/^(NeriPlayer-\h+\.\d+)$/i)
+    regex(/^NeriPlayer[._-]v?(\d+(?:\.\d+)+)$/i)
     strategy :github_latest
   end
 
