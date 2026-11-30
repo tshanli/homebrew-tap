@@ -20,14 +20,10 @@ The external project whose software a **Package** redistributes.
 _Avoid_: Source repo, vendor
 
 **Tracking**:
-How a **Package** follows its **Upstream**: **release-tracked**, **branch-tracked** or **script-tracked**.
+How a **Package** follows its **Upstream**: **release-tracked** or **script-tracked**.
 
 **Release-tracked**:
 A **Package** that follows its **Upstream**'s latest tagged release.
-
-**Branch-tracked**:
-A **Package** that follows the head commit of one of its **Upstream**'s branches rather than a tagged release.
-_Avoid_: Develop build, nightly
 
 **Script-tracked**:
 A **Package** whose **Upstream** is not a GitHub repository. A script of its own, under `scripts/upstreams/`, reports the **Upstream**'s newest version and one download per platform; an **Update** rewrites the version, the download URLs and the checksums.

@@ -5,7 +5,6 @@
 #   URLs and checksums come from the Package file's own `url "...#{version}..."` lines.
 #   The version is the release tag without a leading `v`; set `tag_prefix` when the
 #   Upstream puts more text before the version (`NeriPlayer-26.11.40996` → `26.11.40996`).
-# tracking = "branch": follows the head commit of `branch`.
 # tracking = "script": follows what `script` (a Nushell script, path from the tap root)
 #   prints: `{"version": ..., "downloads": [{"url": ..., "sha256": ...}]}`, one download
 #   per `url` line of the Package file, in file order. Each Update checks every download
