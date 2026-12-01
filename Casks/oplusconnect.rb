@@ -1,16 +1,16 @@
 cask "oplusconnect" do
-  version "17.100.11"
+  version "16.2.10"
 
   on_arm do
-    sha256 "ee4f39516ea74f257112890351b818bb97a814352442a84683f7af8caab750af"
+    sha256 "81ca1c12b6fd7087906faa966452ecc444e6dbe06518779cdfc00d6b9e866fb7"
 
-    url "https://pc-assistant-eu.allawnofs.com/uploads/web/dmg/2026/11/20/18/27/49/OplusConnect_17.100.11_arm64_export_261119143538_b8700cc065.dmg",
+    url "https://pc-assistant-us.allawnofs.com/uploads/web/dmg/2026/06/13/17/07/57/OplusConnect_16_2_10_arm64_export_260612211223_2ad6568.dmg",
         verified: "pc-assistant-eu.allawnofs.com/"
   end
   on_intel do
-    sha256 "c6a46b90a825926bd5cd7cf5c4fae471c92af10c787b32b34483dc5f2cc9f92d"
+    sha256 "cb446e3109f6873965b4c881108a822c0ed0b0547633524b91f3bd3f16e5f260"
 
-    url "https://pc-assistant-eu.allawnofs.com/uploads/web/dmg/2026/11/20/18/24/00/OplusConnect_17.100.11_x64_export_261119143540_b8700cc065.dmg",
+    url "https://pc-assistant-us.allawnofs.com/uploads/web/dmg/2026/06/13/17/06/45/OplusConnect_16_2_10_x64_export_260612213743_2ad6568.dmg",
         verified: "pc-assistant-eu.allawnofs.com/"
   end
 
