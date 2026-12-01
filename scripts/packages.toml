@@ -53,3 +53,10 @@ kind = "cask"
 upstream = "connect.oppo.com"
 tracking = "script"
 script = "scripts/upstreams/oplusconnect.nu"
+
+[[package]]
+name = "supersonic"
+display = "Supersonic"
+kind = "cask"
+upstream = "supersonic-app/supersonic"
+tracking = "release"
