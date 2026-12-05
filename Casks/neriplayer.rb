@@ -1,13 +1,13 @@
 cask "neriplayer" do
-  version "26.12.3810"
+  version "26.12.4990"
 
   on_arm do
-    sha256 "41d66215ca2391ef3e7aeb301f2273038270678cb73cb6fe86914a9694269926"
+    sha256 "e2a6f02f32570458b0c47fa4e714ae85e0855cc07d1008917a8035a19df505c9"
 
     url "https://github.com/cwuom/NeriPlayer-Desktop/releases/download/NeriPlayer-#{version}/NeriPlayer_#{version}_aarch64-adhoc.dmg"
   end
   on_intel do
-    sha256 "d268c400ef6275b2427f7a4c4388ec232b0552af44bcd8c689da1874006ac595"
+    sha256 "0d6796f8b7bcdb4f9a561df2bc36f6c33f875859c8fc83a045b5fe2e47aa41da"
 
     url "https://github.com/cwuom/NeriPlayer-Desktop/releases/download/NeriPlayer-#{version}/NeriPlayer_#{version}_x64-adhoc.dmg"
   end
