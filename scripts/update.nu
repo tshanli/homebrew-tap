@@ -379,8 +379,8 @@ def main [
   --no-publish # edit files but do not commit or push
 ] {
   if (not $no_publish) {
-    ^git config --local user.email "action@github.com"
-    ^git config --local user.name "GitHub Action"
+    ^git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+    ^git config --local user.name "github-actions[bot]"
   }
   let results = (update-all (load-manifest "scripts/packages.toml") --only $only --no-publish=$no_publish)
 
