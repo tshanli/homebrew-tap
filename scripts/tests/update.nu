@@ -19,6 +19,12 @@ def test-expand-urls-lists-every-platform-url-in-file-order [] {
   ]
 }
 
+def test-expand-urls-skips-a-quoted-livecheck-url [] {
+  let text = (fixture "kazumi.rb" | str replace 'url :url' 'url "https://github.com/Predidit/Kazumi"')
+  let urls = (expand-urls $text "9.9.9")
+  assert equal $urls ["https://github.com/Predidit/Kazumi/releases/download/9.9.9/Kazumi_macos_9.9.9.dmg"]
+}
+
 def test-expand-urls-rejects-interpolation-it-cannot-evaluate [] {
   let text = 'url "https://x.test/#{version}/a_#{Hardware::CPU.intel? ? "x64" : "arm"}.dmg"'
   let r = (try { expand-urls $text "1.0"; "no error" } catch {|e| $e.msg })
@@ -523,6 +529,14 @@ def test-render-download-replaces-urls-and-hashes-in-file-order [] {
   assert equal ($out | lines | where {|l| $l =~ '^\s*url\s+"[^"]+",$' } | length) 2
   assert equal ($out | lines | length) ((fixture "scripted.rb") | lines | length)
   assert ($out | str ends-with "end\n")
+}
+
+def test-render-download-leaves-a-quoted-livecheck-url-alone [] {
+  let livecheck = "  livecheck do\n    url \"https://example.test/versions\"\n    strategy :page_match\n  end\n\n"
+  let text = (fixture "scripted.rb" | str replace '  app "Scripted.app"' $"($livecheck)  app \"Scripted.app\"")
+  let out = (render-download $text "9.9.9" ["https://cdn.test/arm.dmg" "https://cdn.test/x64.dmg"] [(a-hash "a") (a-hash "b")])
+  let urls = ($out | lines | parse --regex '^\s*url\s+"(?<u>[^"]+)"' | get u)
+  assert equal $urls ["https://cdn.test/arm.dmg" "https://cdn.test/x64.dmg" "https://example.test/versions"]
 }
 
 def test-render-download-rejects-a-url-count-that-does-not-match-the-url-lines [] {

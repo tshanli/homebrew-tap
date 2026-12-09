@@ -13,11 +13,34 @@ const url_line = '^(\s*url\s+)"[^"]*"(.*)$'
 # no `#` (Ruby interpolation), nothing a Ruby string would read specially.
 const download_url = '^https://[A-Za-z0-9.-]+/[A-Za-z0-9._~/%+-]+$'
 
-# The `url` lines of a Formula or Cask, with `#{version}` replaced by `version`.
+# Each line of `text`, marked when it sits in a `livecheck do ... end` block: a
+# livecheck `url` says where to look for new versions, it is not a download.
+def mark-livecheck [text: string]: nothing -> list<record<line: string, livecheck: bool>> {
+  mut block_indent = ""
+  mut in_block = false
+  mut out = []
+  for line in ($text | lines) {
+    let indent = ($line | parse --regex '^(?<i>\s*)' | first | get i)
+    if $in_block {
+      $out = ($out | append { line: $line, livecheck: true })
+      if ($line =~ '^\s*end\s*$') and $indent == $block_indent { $in_block = false }
+    } else if $line =~ '^\s*livecheck\s+do\b' {
+      $out = ($out | append { line: $line, livecheck: true })
+      $in_block = true
+      $block_indent = $indent
+    } else {
+      $out = ($out | append { line: $line, livecheck: false })
+    }
+  }
+  $out
+}
+
+# The download `url` lines of a Formula or Cask, with `#{version}` replaced by `version`.
 # Errors on any other Ruby interpolation: the URL must be derivable without Ruby.
 export def expand-urls [text: string, version: string]: nothing -> list<string> {
-  $text
-  | lines
+  mark-livecheck $text
+  | where {|l| not $l.livecheck }
+  | get line
   | parse --regex '^\s*url\s+"(?<url>[^"]+)"'
   | get url
   | each {|url|
@@ -60,14 +83,16 @@ export def render-release [text: string, version: string, hashes: list<string>]:
 # Package whose URLs are not derived from its version. `urls` and `hashes` pair with
 # the `url` and `sha256` lines in file order.
 export def render-download [text: string, version: string, urls: list<string>, hashes: list<string>]: nothing -> string {
-  let url_count = ($text | lines | where {|l| $l =~ $url_line } | length)
+  let marked = (mark-livecheck $text)
+  let url_count = ($marked | where {|l| (not $l.livecheck) and $l.line =~ $url_line } | length)
   if $url_count != ($urls | length) {
     error make { msg: $"expected ($urls | length) url lines to match the downloads, found ($url_count)" }
   }
   mut next_url = 0
   mut out = []
-  for line in ($text | lines) {
-    if $line =~ $url_line {
+  for l in $marked {
+    let line = $l.line
+    if (not $l.livecheck) and $line =~ $url_line {
       let u = ($urls | get $next_url)
       $next_url += 1
       let parts = ($line | parse --regex $url_line | first)
