@@ -17,7 +17,7 @@ cask "tasks" do
   homepage "https://tasks.org/"
 
   livecheck do
-    url "https://github.com/tasks/tasks"
+    url :url
     strategy :github_latest
   end
 
