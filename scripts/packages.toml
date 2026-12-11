@@ -60,3 +60,10 @@ display = "Supersonic"
 kind = "cask"
 upstream = "supersonic-app/supersonic"
 tracking = "release"
+
+[[package]]
+name = "borders"
+display = "borders"
+kind = "formula"
+upstream = "tshanli/JankyBorders"
+tracking = "release"
