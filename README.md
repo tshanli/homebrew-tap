@@ -6,7 +6,11 @@ brew install tshanli/tap/<name>
 ```
 
 - **upgit** (formula): upload tool for various cloud storage services
+<<<<<<< HEAD
+- **clashfx**: menu bar proxy client
+=======
 - **borders** (formula): window border system for macOS (JankyBorders fork; float and scratchpad colors for yabai windows)
+>>>>>>> origin/main
 - **kazumi**: anime streaming application
 - **neriplayer**: multi-source streaming and local music player with word-synced lyrics
 - **oplusconnect**: O+ Connect, file transfer and phone control for OPPO, OnePlus and realme devices
