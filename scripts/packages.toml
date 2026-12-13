@@ -60,3 +60,10 @@ display = "Supersonic"
 kind = "cask"
 upstream = "supersonic-app/supersonic"
 tracking = "release"
+
+[[package]]
+name = "clashfx"
+display = "ClashFX"
+kind = "cask"
+upstream = "Clash-FX/ClashFX"
+tracking = "release"
