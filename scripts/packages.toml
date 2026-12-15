@@ -62,15 +62,22 @@ upstream = "supersonic-app/supersonic"
 tracking = "release"
 
 [[package]]
-<<<<<<< HEAD
+name = "yovoice"
+display = "yovoice"
+kind = "cask"
+upstream = "leemysw/yovoice"
+tracking = "release"
+
+[[package]]
 name = "clashfx"
 display = "ClashFX"
 kind = "cask"
 upstream = "Clash-FX/ClashFX"
-=======
+tracking = "release"
+
+[[package]]
 name = "borders"
 display = "borders"
 kind = "formula"
 upstream = "tshanli/JankyBorders"
->>>>>>> origin/main
 tracking = "release"
