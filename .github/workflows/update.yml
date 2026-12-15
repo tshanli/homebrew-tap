@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30 # a stalled run must not hold the concurrency group for hours
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       # The runner's own Ruby is enough: it only runs `ruby -c` on an updated file.
       - uses: hustcer/setup-nu@v3
