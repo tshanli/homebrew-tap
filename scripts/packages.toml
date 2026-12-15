@@ -69,6 +69,13 @@ upstream = "leemysw/yovoice"
 tracking = "release"
 
 [[package]]
+name = "yovoice-cli"
+display = "yovoice CLI"
+kind = "formula"
+upstream = "leemysw/yovoice"
+tracking = "release"
+
+[[package]]
 name = "clashfx"
 display = "ClashFX"
 kind = "cask"

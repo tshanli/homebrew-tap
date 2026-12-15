@@ -15,5 +15,6 @@ brew install tshanli/tap/<name>
 - **supersonic**: desktop client for self-hosted music servers (Subsonic, Jellyfin)
 - **tasks**: open-source to-do list and task manager (Tasks.org)
 - **yovoice**: local-first audio and music creation studio (Apple Silicon, macOS 14+)
+- **yovoice-cli** (formula): `yovoice` command for speech and music generation, transcription and track separation (Apple Silicon, macOS 14+ or Linux x86_64)
 
 Packages are updated daily from upstream by `.github/workflows/update.yml`.
