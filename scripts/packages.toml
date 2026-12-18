@@ -88,3 +88,10 @@ display = "borders"
 kind = "formula"
 upstream = "tshanli/JankyBorders"
 tracking = "release"
+
+[[package]]
+name = "darkline"
+display = "Darkline"
+kind = "cask"
+upstream = "anomalyco/darkline"
+tracking = "release"
