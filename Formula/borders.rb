@@ -1,9 +1,9 @@
 class Borders < Formula
   desc "Window border system for macOS (tshanli fork with yabai float/scratchpad colors)"
   homepage "https://github.com/tshanli/JankyBorders"
-  version "1.9.0-1"
+  version "1.10.0"
   url "https://github.com/tshanli/JankyBorders/archive/refs/tags/v#{version}.tar.gz"
-  sha256 "29ba8c77ec374cc0fb83f81f074cdeb5550ff5271349ada14767aa4ade712eb7"
+  sha256 "80678c7e5468e65692c772596a4d660dd73f57301e42a0605ac492e72beddcb3"
   license "GPL-3.0-only"
   head "https://github.com/tshanli/JankyBorders.git", branch: "main"
 
