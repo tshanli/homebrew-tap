@@ -37,7 +37,8 @@ name = "tasks"
 display = "Tasks.org"
 kind = "cask"
 upstream = "tasks/tasks"
-tracking = "release"
+tracking = "script"
+script = "scripts/upstreams/tasks.nu"
 
 [[package]]
 name = "opentrack"
