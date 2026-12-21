@@ -96,3 +96,11 @@ display = "Darkline"
 kind = "cask"
 upstream = "anomalyco/darkline"
 tracking = "release"
+
+[[package]]
+name = "tern"
+display = "Tern"
+kind = "cask"
+upstream = "stencil-hq/tern"
+tracking = "script"
+script = "scripts/upstreams/tern.nu"

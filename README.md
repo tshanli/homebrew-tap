@@ -15,6 +15,7 @@ brew install tshanli/tap/<name>
 - **opentrack**: menu bar app tracking Claude Code and Codex usage limits and cost (Apple Silicon)
 - **supersonic**: desktop client for self-hosted music servers (Subsonic, Jellyfin)
 - **tasks**: open-source to-do list and task manager (Tasks.org)
+- **tern**: terminal emulator with coding agent integration (macOS 13+)
 - **yovoice**: local-first audio and music creation studio (Apple Silicon, macOS 14+)
 - **yovoice-cli** (formula): `yovoice` command for speech and music generation, transcription and track separation (Apple Silicon, macOS 14+ or Linux x86_64)
 
