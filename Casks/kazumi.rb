@@ -1,6 +1,6 @@
 cask "kazumi" do
-  version "2.5.0"
-  sha256 "c06432810558585bdaadd0c3e3c3cad4d290d3982a2870746a06f9caa5617a1c"
+  version "2.5.1"
+  sha256 "c51cbaf029f39f5449cb7105025ee3507096574df3fb5c0596535cf19a1c8565"
 
   url "https://github.com/Predidit/Kazumi/releases/download/#{version}/Kazumi_macos_#{version}.dmg"
   name "Kazumi"
