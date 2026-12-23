@@ -1,12 +1,12 @@
 class YovoiceCli < Formula
   desc "Generate speech and music, transcribe audio and separate tracks locally"
   homepage "https://github.com/leemysw/yovoice"
-  version "0.10.0"
+  version "1.0.0"
   license "Apache-2.0"
 
   on_macos do
     url "https://github.com/leemysw/yovoice/releases/download/v#{version}/yovoice-v#{version}-cli-macos-arm64.zip"
-    sha256 "c586308a2a55572a49b6cec4065da27136f29f54e8a2f5b334918fc37b561c0b"
+    sha256 "00568f473f0c3160260f1b27871272026e68df78e28b0ce996629b0a23a16fd0"
 
     depends_on arch: :arm64
     depends_on macos: :sonoma
@@ -14,7 +14,7 @@ class YovoiceCli < Formula
 
   on_linux do
     url "https://github.com/leemysw/yovoice/releases/download/v#{version}/yovoice-v#{version}-cli-linux-x64.zip"
-    sha256 "d2b50023fafc8d83b3963ec713678da903f30cc61cb4a8cba36019c1c0b98610"
+    sha256 "7862e59d689f3e4ec65c7454ea7e164b053b238e02c221f04ad3f71a01fccf66"
 
     depends_on arch: :x86_64
   end
