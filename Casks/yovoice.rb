@@ -1,6 +1,6 @@
 cask "yovoice" do
-  version "0.10.0"
-  sha256 "0309afc3a7214311a9954e03ddb06969bd214109f74a7d8ffb9b03e2e2d12364"
+  version "1.0.0"
+  sha256 "d48a8c65f86498fc1923b665a59b317b2ebe2d276758d16825f45e416fc5ef66"
 
   url "https://github.com/leemysw/yovoice/releases/download/v#{version}/yovoice-v#{version}-macos-arm64.dmg"
   name "yovoice"
