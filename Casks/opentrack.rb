@@ -1,6 +1,6 @@
 cask "opentrack" do
-  version "6.1.1"
-  sha256 "d4489ca7f3548aaf95576b53ce31e313dc8c2b0a705da5c0d7ed9c9f04700f10"
+  version "7.0.0"
+  sha256 "c7f39479577e023a94ed2b07c94d7406a1a471938f121988d932f857a8f790f6"
 
   url "https://github.com/bircni/aitrack/releases/download/v#{version}/opentrack_#{version}_aarch64.dmg"
   name "opentrack"
