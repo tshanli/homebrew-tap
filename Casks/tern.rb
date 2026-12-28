@@ -1,15 +1,15 @@
 cask "tern" do
-  version "1.0.5"
+  version "1.0.6"
 
   on_arm do
-    sha256 "af6bd9c4e22e52fb5ab62903578e4a916f47fec365586221b41ed2e373611523"
+    sha256 "80d427a65dc0b1ed3717a0f040043d5da18e40c4a926d5a2285198f06b7d2484"
 
-    url "https://build.stencil.so/d/tern/20261227-063741-84aa050/Tern-1.0.5-macos-arm64.zip"
+    url "https://build.stencil.so/d/tern/20261228-030442-d6485d8/Tern-1.0.6-macos-arm64.zip"
   end
   on_intel do
-    sha256 "f42bd002854fb6ec25d19ed7c058214f015b2f5098fd39b20ff240cc86a47824"
+    sha256 "c8b14ee4280fa5a84a84438bbf8148f091a5a1730ffcc76f268f92615dc662ca"
 
-    url "https://build.stencil.so/d/tern/20261227-063741-84aa050/Tern-1.0.5-macos-x86_64.zip"
+    url "https://build.stencil.so/d/tern/20261228-030442-d6485d8/Tern-1.0.6-macos-x86_64.zip"
   end
 
   name "Tern"
