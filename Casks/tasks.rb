@@ -1,15 +1,15 @@
 cask "tasks" do
-  version "15.15"
+  version "15.16"
 
   on_arm do
-    sha256 "a6ed6ff8ef99ee51ea1ba24660c96083d0c8aaaad7a17cad016e862d35162f1d"
+    sha256 "ccb717659156a7c66d3ae5051650ee74bb43b3cf2e016d6ef152975fcd45a818"
 
-    url "https://github.com/tasks/tasks/releases/download/15.15/tasks-org-15.15.0-mac-aarch64.zip"
+    url "https://github.com/tasks/tasks/releases/download/15.16/tasks-org-15.16.0-mac-aarch64.zip"
   end
   on_intel do
-    sha256 "8d166bee97c28085d45e297cc907c6b78ca06c9caaef0a5218c2a8b4e23c686e"
+    sha256 "58facc1cf2f7d408c8a196b1736224f61ee90706f095ac97d679276e3626193f"
 
-    url "https://github.com/tasks/tasks/releases/download/15.15/tasks-org-15.15.0-mac-amd64.zip"
+    url "https://github.com/tasks/tasks/releases/download/15.16/tasks-org-15.16.0-mac-amd64.zip"
   end
 
   name "Tasks.org"
