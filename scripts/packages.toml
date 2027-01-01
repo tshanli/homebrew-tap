@@ -104,3 +104,11 @@ kind = "cask"
 upstream = "stencil-hq/tern"
 tracking = "script"
 script = "scripts/upstreams/tern.nu"
+
+[[package]]
+name = "venera-next"
+display = "VeneraNext"
+kind = "cask"
+upstream = "CyrilPeng/Venera-Next"
+tracking = "script"
+script = "scripts/upstreams/venera-next.nu"
